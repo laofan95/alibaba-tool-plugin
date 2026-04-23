@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "老范工具整合插件",
+  "version": "5.0",
+  "description": "整合淘宝、1688、拼多多、抖音、快手、小红书等电商平台的实用工具，提供SKU编码智能跳转、订单自动搜索、电商数据监控、一键跳转、信息提取、OCR文字识别等全方位电商运营辅助功能。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads",
+    "clipboardRead",
+    "alarms",
+    "contextMenus"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+A",
+        "mac": "MacCtrl+Shift+A"
+      },
+      "description": "打开阿里巴巴工具整合插件"
+    }
+  },
+  "host_permissions": [
+    "https://*.1688.com/*",
+    "https://item.taobao.com/*",
+    "https://detail.tmall.com/*",
+    "https://*.jd.com/*",
+    "https://*.pdd.com/*",
+    "https://*.douyin.com/*",
+    "https://*.ixigua.com/*",
+    "https://qn.taobao.com/*",
+    "https://ark.xiaohongshu.com/*",
+    "https://sycm.taobao.com/*",
+    "https://compass.jinritemai.com/*",
+    "https://syt.kwaixiaodian.com/*",
+    "https://s.kwaixiaodian.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/logo.png",
+      "48": "icons/logo.png",
+      "128": "icons/logo.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["performance-monitor.js", "icons/logo.png"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.1688.com/*",
+        "https://item.taobao.com/*",
+        "https://detail.tmall.com/*",
+        "https://*.jd.com/*",
+        "https://*.pdd.com/*",
+        "https://*.douyin.com/*",
+        "https://*.ixigua.com/*",
+        "https://qn.taobao.com/*"
+      ],
+      "js": ["performance-monitor.js", "content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://qn.taobao.com/home.htm/trade-platform/tp/sold*",
+        "https://ark.xiaohongshu.com/app-order/order/query*",
+        "https://ark.xiaohongshu.com/app-item/list/all*",
+        "https://s.kwaixiaodian.com/zone/order/list*",
+        "https://s.kwaixiaodian.com/zone/goods/v1/list*",
+        "https://fxg.jinritemai.com/ffa/g/list*",
+        "https://air.1688.com/app/ctf-page/trade-order-list/buyer-order-list.html*"
+      ],
+      "js": ["performance-monitor.js", "order-search.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://sycm.taobao.com/*",
+        "https://ark.xiaohongshu.com/app-datacenter/*",
+        "https://compass.jinritemai.com/*",
+        "https://syt.kwaixiaodian.com/*"
+      ],
+      "js": ["performance-monitor.js", "e-commerce-data.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://qn.taobao.com/home.htm/trade-platform/tp/sold*",
+        "https://fxg.jinritemai.com/ffa/morder/order/list*",
+        "https://s.kwaixiaodian.com/zone/order/list*",
+        "https://s.kwaixiaodian.com/zone/goods/v1/list*"
+      ],
+      "js": ["performance-monitor.js", "merchant-code-jumper.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["parsing-rules.js", "smart-jumper.js", "selection-bubble.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "icons/logo.png",
+    "48": "icons/logo.png",
+    "128": "icons/logo.png"
+  }
+}

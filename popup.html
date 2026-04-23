@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老范工具整合插件</title>
+    <style>
+        body {
+            width: 390px;
+            padding: 10px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #e8f4ff 0%, #f0f9ff 50%, #e8f4ff 100%);
+            position: relative;
+            border-radius: 12px;
+        }
+        /* 复制成功提示样式 */
+        .copy-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(50, 50, 50, 0.95);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            max-width: 300px;
+            text-align: center;
+            line-height: 1.5;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .copy-toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .copy-toast-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4ade80;
+        }
+        .copy-toast-content {
+            word-break: break-all;
+            color: #e5e5e5;
+        }
+        /* 平台模态框样式 */
+        .platform-modal {
+            display: none;
+            position: absolute;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            width: 230px;
+            padding: 0;
+            right: 10px;
+            top: 85px;
+        }
+        /* 模态框两列布局 */
+        .platform-modal-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0;
+        }
+        /* 模态框中间分割线 */
+        .platform-modal-content {
+            position: relative;
+        }
+        .platform-modal-content::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 2px;
+            bottom: 10px;
+            width: 1px;
+            background-color: rgba(240, 240, 240, 0.8);
+            transform: translateX(-50%);
+        }
+        /* 单列模态框隐藏分割线 */
+        .platform-modal-content.single-column::after {
+            display: none;
+        }
+        /* 模态框项目文字居中 */
+        .platform-modal-item {
+            text-align: center;
+        }
+        /* 调整模态框项目宽度 */
+        .platform-modal-item {
+            width: auto;
+            padding: 8px 16px;
+        }
+        .platform-modal.show {
+            display: block;
+        }
+        /* 平台按钮组模态框位置 */
+        .platform-buttons .platform-modal {
+            top: 0;
+            right: -280px;
+            width: 280px;
+        }
+        /* 左侧图标模态框位置 */
+        .left-icons .platform-modal {
+            left: 40px;
+            top: -2px;
+        }
+        /* 阿里巴巴和淘宝首页模态框单独宽度 */
+        #modal-alibaba,
+        #modal-taobao-icon {
+            width: 150px;
+        }
+        .platform-modal-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #666;
+            padding: 6px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+        }
+        .platform-modal-title:hover {
+            color: #1890ff;
+            background-color: #f5f5f5;
+        }
+        .platform-modal-item {
+            display: block;
+            text-decoration: none;
+            color: #333;
+            padding: 8px 16px;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .platform-modal-item:hover {
+            background-color: #f5f5f5;
+            color: #1890ff;
+        }
+        .platform-modal-item:active {
+            background-color: #e6f7ff;
+        }
+        /* 平台按钮容器 */
+        .platform-buttons {
+            position: relative;
+        }
+        /* 平台按钮交互样式 */
+        .platform-button {
+            position: relative;
+            cursor: pointer;
+        }
+        .platform-button:hover a {
+            background-color: #e6f7ff !important;
+            color: #1890ff !important;
+            transform: translateY(-1px);
+        }
+        .platform-button a {
+            transition: all 0.2s ease !important;
+            cursor: pointer;
+        }
+        /* 模态框过渡效果 */
+        .platform-modal {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+        .platform-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        /* 顶部平台模态框箭头样式 - 双层实现边框效果 */
+        /* 外层箭头 - 边框颜色 */
+        .platform-modal.top-modal::before {
+            content: '';
+            position: absolute;
+            top: -9px;
+            width: 0;
+            height: 0;
+            border-left: 11px solid transparent;
+            border-right: 11px solid transparent;
+            border-bottom: 9px solid #e0e0e0;
+            transition: left 0.2s ease;
+            z-index: 10;
+        }
+        /* 内层箭头 - 白色填充，覆盖边框内部 */
+        .platform-modal.top-modal::after {
+            content: '';
+            position: absolute;
+            top: -7px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 8px solid white;
+            transition: left 0.2s ease;
+            z-index: 11;
+        }
+        /* 左侧模态框箭头样式 - 指向左边 */
+        /* 外层箭头 - 边框颜色 */
+        .platform-modal.left-modal::before {
+            content: '';
+            position: absolute;
+            left: -9px;
+            width: 0;
+            height: 0;
+            border-top: 11px solid transparent;
+            border-bottom: 11px solid transparent;
+            border-right: 9px solid #e0e0e0;
+            transition: top 0.2s ease;
+            z-index: 10;
+        }
+        /* 内层箭头 - 填充色，覆盖边框内部 */
+        .platform-modal.left-modal::after {
+            content: '';
+            position: absolute;
+            left: -7px;
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-right: 8px solid white;
+            transition: top 0.2s ease;
+            z-index: 11;
+        }
+        h1 {
+            font-size: 18px;
+            margin: 0;
+            text-align: left;
+            color: #ff9800;
+            font-weight: bold;
+        }
+        /* 搜索功能样式 */
+        .search-container {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        /* 美化开关按钮 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e0e0e0;
+            transition: .4s;
+            border-radius: 20px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #ff9800;
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+        /* 小尺寸开关样式 */
+        .switch[style*="width: 32px"] {
+            width: 32px;
+            height: 18px;
+        }
+        .switch[style*="width: 32px"] .slider:before {
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+        }
+        .switch[style*="width: 32px"] input:checked + .slider:before {
+            transform: translateX(14px);
+        }
+        /* 统一搜索按钮样式 */
+        .unified-search-btn {
+            width: 70px;
+            height: 24px;
+            background-color: #409eff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: width 0.5s ease, font-size 0.5s ease, background-color 0.5s ease, transform 0.15s ease;
+        }
+        .unified-search-btn span {
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+        }
+        .unified-search-btn:hover {
+            background-color: #66b1ff;
+        }
+        /* 搜索输入框焦点样式 */
+        #unified-search:focus {
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+        /* 功能卡片布局 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        /* 功能卡片 */
+        .feature-card {
+            background-color: white;
+            border: 1px solid #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+            position: relative; /* 确保 z-index 生效 */
+            z-index: 1;
+        }
+        .feature-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+            z-index: 200; /* 悬停时提升层级，防止被右侧卡片遮挡悬浮面板 */
+        }
+        .feature-card h3 {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff9800;
+            margin: 0 0 12px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #fff5e6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        /* 功能图标样式 */
+        .feature-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            background-color: #fff5e6;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff9800;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .feature-card-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            padding: 6px 0;
+            transition: all 0.2s ease;
+        }
+        .feature-card-item:hover {
+            background-color: #fafafa;
+            border-radius: 4px;
+            padding: 6px 10px;
+            margin-left: -10px;
+            margin-right: -10px;
+        }
+        .feature-card-item label {
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .feature-card-item:last-child {
+            margin-bottom: 0;
+        }
+        /* 页脚信息 */
+        .footer {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        .info {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .info:hover {
+            color: #409eff;
+            background-color: #f0f9ff;
+            transform: translateY(-1px);
+        }
+        .shortcut-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .shortcut-info {
+            flex: 1;
+            text-align: center;
+            font-size: 10px;
+            color: #777;
+            background-color: #f5f5f5;
+            padding: 4px 8px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+        .shortcut-button {
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.3s;
+        }
+        .shortcut-button:hover {
+            background-color: #ffad33;
+        }
+        /* 打赏入口样式 */
+        .donation-container {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+        .donation-button {
+            text-decoration: none;
+            color: #ff9800;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .donation-button:hover {
+            color: #ffad33;
+        }
+        .qrcode-popup {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+        .qrcode-popup.show {
+            display: block;
+        }
+        .qrcode-content {
+            position: relative;
+        }
+        .appreciation-code {
+            width: 100px;
+            height: 100px;
+            border-radius: 5px;
+        }
+        .close-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-btn:hover {
+            background-color: #ffad33;
+        }
+        .appreciation-code-link {
+            display: block;
+        }
+        
+        /* 自定义美观Tooltip样式 */
+        .custom-tooltip {
+            position: fixed;
+            z-index: 99999;
+            max-width: 280px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e8e8e8;
+            font-size: 12px;
+            line-height: 1.5;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 
+                        0 2px 8px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px) scale(0.95);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            white-space: pre-line;
+        }
+        .custom-tooltip.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .custom-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 20px;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            transform: rotate(45deg);
+            border-radius: 2px 0 0 0;
+        }
+        .custom-tooltip.tooltip-top::before {
+            top: auto;
+            bottom: -6px;
+            transform: rotate(225deg);
+        }
+        .custom-tooltip .tooltip-title {
+            font-weight: 600;
+            color: #64b5f6;
+            margin-bottom: 4px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .custom-tooltip .tooltip-title::before {
+            content: '💡';
+            font-size: 12px;
+        }
+        .custom-tooltip .tooltip-content {
+            color: #b8c5d6;
+        }
+        .custom-tooltip .tooltip-shortcut {
+            display: inline-block;
+            background: rgba(100, 181, 246, 0.2);
+            color: #64b5f6;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 6px;
+            border: 1px solid rgba(100, 181, 246, 0.3);
+        }
+        .custom-tooltip .tooltip-list {
+            margin: 6px 0 0 0;
+            padding-left: 16px;
+            color: #a8b8c8;
+        }
+        .custom-tooltip .tooltip-list li {
+            margin: 3px 0;
+        }
+        .custom-tooltip .tooltip-highlight {
+            color: #ffd54f;
+            font-weight: 500;
+        }
+        /* 悬停设置面板样式 */
+        .settings-hover-panel {
+            display: none;
+            position: absolute;
+            top: 50%;
+            right: 100%;
+            transform: translateY(-50%);
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 8px;
+            margin-right: 9px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+        
+        /* 悬停面板箭头 - 指向右侧 */
+        .settings-hover-panel::before {
+            content: '';
+            position: absolute;
+            right: -9px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 9px solid transparent;
+            border-bottom: 9px solid transparent;
+            border-left: 9px solid #e0e0e0;
+            z-index: 10;
+        }
+        
+        .settings-hover-panel::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-left: 8px solid white;
+            z-index: 11;
+        }
+
+        /* 带有设置面板的卡片高亮效果 */
+        .feature-card-item.has-settings {
+            transition: all 0.2s ease;
+            position: relative; /* Ensure panel positioning works */
+        }
+        
+        .feature-card-item.has-settings:hover {
+            background-color: #f0f9ff;
+            border-radius: 4px;
+            padding: 6px 10px;
+            margin-left: -10px;
+            margin-right: -10px;
+            z-index: 100; /* 确保悬浮面板在当前卡片内容之上 */
+        }
+
+        /* 销售数据显示样式 */
+        .ecommerce-data {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 4px;
+            font-size: 14px;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .ecommerce-data-label {
+            color: #999;
+        }
+        .ecommerce-data-value {
+            font-weight: 600;
+            color: #ff5000;
+        }
+        .ecommerce-data-value.xiaohongshu {
+            color: #ff2442;
+        }
+        .ecommerce-data-value.douyin {
+            color: #0066ff;
+        }
+        .ecommerce-data-value.kuaishou {
+            color: #ff5000;
+        }
+        .ecommerce-data-empty {
+            color: #ccc;
+            font-style: italic;
+        }
+        .ecommerce-data-time {
+            font-size: 10px;
+            color: #bbb;
+            margin-left: 2px;
+        }
+        .ecommerce-data-label.real-time {
+            color: #52c41a;
+        }
+        .ecommerce-data-label.not-real-time {
+            color: #999;
+        }
+        /* 销售记录功能隐藏样式 */
+        .sales-records-hidden .sales-records-controls,
+        .sales-records-hidden .sales-records-display {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部标题栏 -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 12px 10px; background: linear-gradient(135deg, #ffffff 0%, #f8fcff 100%); border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);">
+        <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
+            <h1 style="margin: 0; font-size: 18px; color: #409eff; font-weight: 600;">老范工具整合插件</h1>
+            <div class="sales-records-controls" style="display: flex; align-items: center; gap: 6px;">
+                <button id="sales-calendar-btn" style="background: linear-gradient(135deg, #ffd93d 0%, #ffec8b 100%); color: #996600; border: 1px solid #ffe066; padding: 2px 8px; border-radius: 3px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 3px;" title="查看每日销售统计">
+                    <span style="font-size: 11px;">📅</span>
+                </button>
+                <button id="manual-fetch-btn" style="background: linear-gradient(135deg, #a0cfff 0%, #c6e2ff 100%); color: white; border: 1px solid #d9ecff; padding: 2px 8px; border-radius: 3px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 3px; width: fit-content;" title="立即获取所有平台的销售数据">
+                    <span style="font-size: 11px;">🔄</span>
+                    <span>获取销售数据</span>
+                </button>
+            </div>
+        </div>
+        <div class="platform-buttons" style="display: flex; gap: 10px;">
+            <!-- 千牛/淘宝后台 -->
+            <div class="platform-button" data-platform="taobao">
+                <a id="platform-qianniu" href="https://qn.taobao.com/home.htm/SellManage/all?current=1&pageSize=20" target="_blank" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 45px; height: 50px; background-color: white; border: 1px solid #e0f0ff; border-radius: 8px; text-decoration: none; color: #666; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);" title="千牛后台 (Alt+1)">
+                    <img src="https://img.alicdn.com/imgextra/i4/O1CN01UeeTW21MbWUkoQ1Fp_!!6000000001453-2-tps-160-160.png" alt="千牛" style="width: 26px; height: 26px; vertical-align: middle; margin-bottom: 2px;">
+                    <span style="font-size: 11px; color: #999;">Alt+1</span>
+                </a>
+            </div>
+            <!-- 小红书后台 -->
+            <div class="platform-button" data-platform="xiaohongshu">
+                <a id="platform-xiaohongshu" href="https://ark.xiaohongshu.com/app-system/home" target="_blank" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 45px; height: 50px; background-color: white; border: 1px solid #e0f0ff; border-radius: 8px; text-decoration: none; color: #666; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);" title="小红书后台 (Alt+2)">
+                    <img src="https://img.alicdn.com/imgextra/i2/O1CN01ceTMBa1dlux6Ulpa9_!!6000000003777-2-tps-160-160.png" alt="小红书" style="width: 26px; height: 26px; vertical-align: middle; margin-bottom: 2px;">
+                    <span style="font-size: 11px; color: #999;">Alt+2</span>
+                </a>
+            </div>
+            <!-- 抖音后台 -->
+            <div class="platform-button" data-platform="douyin">
+                <a id="platform-douyin" href="https://fxg.jinritemai.com/ffa/mshop/homepage/index" target="_blank" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 45px; height: 50px; background-color: white; border: 1px solid #e0f0ff; border-radius: 8px; text-decoration: none; color: #666; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);" title="抖音后台 (Alt+3)">
+                    <img src="https://img.alicdn.com/imgextra/i3/O1CN01Ngz4gU1vHNczFKwnY_!!6000000006147-2-tps-160-160.png" alt="抖音" style="width: 26px; height: 26px; vertical-align: middle; margin-bottom: 2px;">
+                    <span style="font-size: 11px; color: #999;">Alt+3</span>
+                </a>
+            </div>
+            <!-- 快手后台 -->
+            <div class="platform-button" data-platform="kuaishou">
+                <a id="platform-kuaishou" href="https://s.kwaixiaodian.com/zone/goods/v1/list" target="_blank" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 45px; height: 50px; background-color: white; border: 1px solid #e0f0ff; border-radius: 8px; text-decoration: none; color: #666; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);" title="快手后台 (Alt+4)">
+                    <img src="https://img.alicdn.com/imgextra/i1/O1CN010bfczI23mXV0qRdme_!!6000000007298-2-tps-160-160.png" alt="快手" style="width: 26px; height: 26px; vertical-align: middle; margin-bottom: 2px;">
+                    <span style="font-size: 11px; color: #999;">Alt+4</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 淘宝模态框 -->
+    <div id="modal-taobao" class="platform-modal" style="width: 230px;">
+        <a href="https://qn.taobao.com/home.htm/SellManage/all?current=1&pageSize=20" target="_blank" style="display: block; text-decoration: none; cursor: pointer;">
+            <div class="item_header" style="background: linear-gradient(rgba(255, 239, 232, 0.2) 0%, rgb(255, 255, 255) 100%); position: relative; height: 42px;">
+                <div class="item_title" style="padding: 8px 0 0 16px; position: relative; z-index: 10;">
+                    <div style="font-size: 20px; color: rgb(255, 80, 0); font-weight: 700;">淘宝</div>
+                </div>
+                <!-- 销售数据显示 -->
+                <div class="ecommerce-data sales-records-display" id="ecommerce-data-taobao" title="今日支付金额（点击生意参谋更新）">
+                    <span class="ecommerce-data-label" id="ecommerce-label-taobao">今日:</span>
+                    <span class="ecommerce-data-value ecommerce-data-empty" id="ecommerce-value-taobao">--</span>
+                </div>
+                <img src="icons/淘宝.png" alt="" style="width: 94px; height: 80px; position: absolute; right: 0; top: 0;" data-eye-added="true">
+                <div style="width: 210px; height: 0px; opacity: 0.1; border: 1px solid rgb(255, 80, 0); position: absolute; bottom: 0; left: 10px;"></div>
+            </div>
+        </a>
+        <div class="platform-modal-content">
+            <a href="https://qn.taobao.com/home.htm/SellManage/on_sale" target="_blank" class="platform-modal-item">商品</a>
+            <a href="https://sycm.taobao.com/portal/home.htm?spm=a2115z.28652299.0.i1.71ee2301qBzgnL" target="_blank" class="platform-modal-item">生意参谋</a>
+            <a href="https://qn.taobao.com/home.htm/trade-platform/tp/sold" target="_blank" class="platform-modal-item">订单</a>
+            <a href="https://qn.taobao.com/home.htm/alltaopromotion/" target="_blank" class="platform-modal-item">淘宝推广</a>
+            <a href="https://qn.taobao.com/home.htm/trade-platform/refund-list" target="_blank" class="platform-modal-item">售后</a>
+            <a href="https://liveplatform.taobao.com/restful/index/home/dashboard-new" target="_blank" class="platform-modal-item">淘宝直播</a>
+            <a href="https://qn.taobao.com/home.htm/comment-manage/list/rateWait4PC" target="_blank" class="platform-modal-item">评价</a>
+            <a href="https://www.taobao.com/" target="_blank" class="platform-modal-item">淘宝首页</a>
+        </div>
+    </div>
+    
+    <!-- 小红书模态框 -->
+    <div id="modal-xiaohongshu" class="platform-modal" style="width: 230px;">
+        <a href="https://ark.xiaohongshu.com/app-system/home" target="_blank" style="display: block; text-decoration: none; cursor: pointer;">
+            <div class="item_header" style="background: linear-gradient(rgba(255, 235, 235, 0.6) 0%, rgb(255, 255, 255) 100%); position: relative; height: 42px;">
+                <div class="item_title" style="padding: 8px 0 0 16px; position: relative; z-index: 10;">
+                    <div style="font-size: 20px; color: #ff2442; font-weight: 700;">小红书</div>
+                </div>
+                <!-- 销售数据显示 -->
+                <div class="ecommerce-data sales-records-display" id="ecommerce-data-xiaohongshu" title="今日支付金额（点击经营数据更新）">
+                    <span class="ecommerce-data-label" id="ecommerce-label-xiaohongshu">今日:</span>
+                    <span class="ecommerce-data-value xiaohongshu ecommerce-data-empty" id="ecommerce-value-xiaohongshu">--</span>
+                </div>
+                <img src="icons/小红书.jpg" alt="" style="width: 94px; height: 80px; position: absolute; right: -5px; top: 0; opacity: 0.3;" data-eye-added="true">
+                <div style="width: 210px; height: 0px; opacity: 0.1; border: 1px solid #ff2442; position: absolute; bottom: 0; left: 10px;"></div>
+            </div>
+        </a>
+        <div class="platform-modal-content">
+            <a href="https://ark.xiaohongshu.com/app-item/list/shelf" target="_blank" class="platform-modal-item">商品</a>
+            <a href="https://ark.xiaohongshu.com/app-datacenter/overview" target="_blank" class="platform-modal-item">经营数据</a>
+            <a href="https://ark.xiaohongshu.com/app-order/order/query" target="_blank" class="platform-modal-item">订单</a>
+            <a href="https://chengfeng.xiaohongshu.com/cf/home" target="_blank" class="platform-modal-item">小红书推广</a>
+            <a href="https://ark.xiaohongshu.com/app-order/aftersale/list" target="_blank" class="platform-modal-item">售后</a>
+            <a href="https://ark.xiaohongshu.com/live_center_control" target="_blank" class="platform-modal-item">小红书直播</a>
+            <a href="https://ark.xiaohongshu.com/app-item/comment/analysis" target="_blank" class="platform-modal-item">评价</a>
+            <a href="http://xiaohongshu.com/" target="_blank" class="platform-modal-item">小红书首页</a>
+        </div>
+    </div>
+    
+    <!-- 抖音模态框 -->
+    <div id="modal-douyin" class="platform-modal" style="width: 230px;">
+        <a href="https://fxg.jinritemai.com/ffa/mshop/homepage/index" target="_blank" style="display: block; text-decoration: none; cursor: pointer;">
+            <div class="item_header" style="background: linear-gradient(rgba(232, 245, 255, 0.6) 0%, rgb(255, 255, 255) 100%); position: relative; height: 42px;">
+                <div class="item_title" style="padding: 8px 0 0 16px; position: relative; z-index: 10;">
+                    <div style="font-size: 20px; color: rgb(0, 102, 255); font-weight: 700;">抖店</div>
+                </div>
+                <!-- 销售数据显示 -->
+                <div class="ecommerce-data sales-records-display" id="ecommerce-data-douyin" title="今日支付金额（点击电商罗盘更新）">
+                    <span class="ecommerce-data-label" id="ecommerce-label-douyin">今日:</span>
+                    <span class="ecommerce-data-value douyin ecommerce-data-empty" id="ecommerce-value-douyin">--</span>
+                </div>
+                <img src="icons/抖店.png" alt="" style="width: 94px; height: 80px; position: absolute; right: 0; top: 0;" data-eye-added="true">
+                <div style="width: 210px; height: 0px; opacity: 0.1; border: 1px solid rgb(0, 102, 255); position: absolute; bottom: 0; left: 10px;"></div>
+            </div>
+        </a>
+        <div class="platform-modal-content">
+            <a href="https://fxg.jinritemai.com/ffa/g/list?btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=f137370f-2293-4736-a867-53a213b55490" target="_blank" class="platform-modal-item">商品</a>
+            <a href="https://compass.jinritemai.com/shop?btm_ppre=a2427.b687601.c67024&btm_pre=a2427.b9128.c0.d0&btm_show_id=a3424411-fdf6-4642-9817-00214e97db66" target="_blank" class="platform-modal-item">电商罗盘</a>
+            <a href="https://fxg.jinritemai.com/ffa/morder/order/list?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=f8652303-abfe-4176-a3d0-eb029e1fc139" target="_blank" class="platform-modal-item">订单</a>
+            <a href="https://qianchuan.jinritemai.com/uni-prom?aavid=1774725072559117&awemeId=&latestAweme=&videoId=&adId=&productId=&materialId=&ct=1&dr=2025-12-23%2C2025-12-23&sourceFrom=&utm_source=qianchuan-origin-entrance&utm_medium=doudian-pc&utm_campaign=top-navigation-qianchuan&utm_content=&utm_term=tuiguangguanli&liveAwemeId=&liveQcpxMode=0&liveAdId=&ncrAdId=&ncrStartTime=&ncrEndTime=&ncrIsFirstReport=&ncrZhanneixin=&autoShowGrabFirstScreen=&autoShowMaterialHeat=&autoShowROI2Raise=&uniBatchTaskId=&openMaterialDrawer=&uni=%7B%22uniTab%22%3A%22ad%22%7D#adr=%7B%7D&umg=1&uniVideoTab=1&usbt=7&dut=2025-12-23%2021%3A52&uni=%7B%22ad%22%3A%22%7B%5C%22p%5C%22%3A%5C%221%5C%22%2C%5C%22ps%5C%22%3A%5C%2210%5C%22%2C%5C%22sf%5C%22%3A%5C%22%5C%22%2C%5C%22st%5C%22%3A%5C%22desc%5C%22%2C%5C%22skw%5C%22%3A%5C%22%5C%22%2C%5C%22sd%5C%22%3A%5C%22%7B%5C%5C%5C%22option%5C%5C%5C%22%3A%5C%5C%5C%221%5C%5C%5C%22%2C%5C%5C%5C%22value%5C%5C%5C%22%3A%5C%5C%5C%22%5C%5C%5C%22%7D%5C%22%2C%5C%22act%5C%22%3A%5C%22%5C%22%2C%5C%22asft%5C%22%3A%5C%220%5C%22%2C%5C%22cos%5C%22%3A%5C%22-1%5C%22%7D%22%2C%22bp%22%3A%22%7B%5C%22p%5C%22%3A%5C%221%5C%22%2C%5C%22ps%5C%22%3A%5C%2210%5C%22%2C%5C%22sf%5C%22%3A%5C%22%5C%22%2C%5C%22st%5C%22%3A%5C%22desc%5C%22%2C%5C%22sk%5C%22%3A%5C%22%5C%22%7D%22%7D" target="_blank" class="platform-modal-item">巨量千川</a>
+            <a href="https://fxg.jinritemai.com/ffa/maftersale/aftersale/list?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=0fe2fece-e5a1-4a27-b6f1-f960cb936958" target="_blank" class="platform-modal-item">售后</a>
+            <a href="https://buyin.jinritemai.com/dashboard/live/control?btm_ppre=a0.b0.c0.d0&btm_pre=a10091.b089178.c809509.d0&btm_show_id=e95e950c-3222-498a-aa0a-2cfb53b77c1d&pre_universal_page_params_id=&universal_page_params_id=bc2a56f3-8f0f-4391-b226-64951c724bb2" target="_blank" class="platform-modal-item">巨量百应</a>
+            <a href="https://fxg.jinritemai.com/ffa/maftersale/comment?%24_source=doudian-ai&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b687601.c67024&btm_show_id=825a280b-2c73-42bb-b923-9a13f2c7bce5" target="_blank" class="platform-modal-item">评价</a>
+            <a href="https://www.douyin.com/" target="_blank" class="platform-modal-item">抖音首页</a>
+        </div>
+    </div>
+    
+    <!-- 快手模态框 -->
+    <div id="modal-kuaishou" class="platform-modal" style="width: 230px;">
+        <a href="https://s.kwaixiaodian.com/zone/goods/v1/list" target="_blank" style="display: block; text-decoration: none; cursor: pointer;">
+            <div class="item_header" style="background: linear-gradient(rgba(255, 235, 220, 0.6) 0%, rgb(255, 255, 255) 100%); position: relative; height: 42px;">
+                <div class="item_title" style="padding: 8px 0 0 16px; position: relative; z-index: 10;">
+                    <div style="font-size: 20px; color: #ff5000; font-weight: 700;">快手</div>
+                </div>
+                <!-- 销售数据显示 -->
+                <div class="ecommerce-data sales-records-display" id="ecommerce-data-kuaishou" title="今日成交金额（点击生意通更新）">
+                    <span class="ecommerce-data-label" id="ecommerce-label-kuaishou">今日:</span>
+                    <span class="ecommerce-data-value kuaishou ecommerce-data-empty" id="ecommerce-value-kuaishou">--</span>
+                </div>
+                <div style="position: absolute; right: 0; top: 0; width: 70px; height: 60px; overflow: hidden; pointer-events: none; opacity: 0.3;">
+                    <img src="icons/快手.png" alt="" style="height: 100%; width: auto; position: absolute; left: 15px;" data-eye-added="true">
+                </div>
+                <div style="width: 210px; height: 0px; opacity: 0.1; border: 1px solid #ff5000; position: absolute; bottom: 0; left: 10px;"></div>
+            </div>
+        </a>
+        <div class="platform-modal-content">
+            <a href="https://s.kwaixiaodian.com/zone/goods/v1/list" target="_blank" class="platform-modal-item">商品</a>
+            <a href="https://syt.kwaixiaodian.com/zones/tradeManagement/dealAnalysis" target="_blank" class="platform-modal-item">生意通</a>
+            <a href="https://s.kwaixiaodian.com/zone/order/list" target="_blank" class="platform-modal-item">订单</a>
+            <a href="https://niu.e.kuaishou.com/home?homeType=super" target="_blank" class="platform-modal-item">快手推广</a>
+            <a href="https://s.kwaixiaodian.com/zone/refund/refund-workbench/index" target="_blank" class="platform-modal-item">售后</a>
+            <a href="https://zs.kwaixiaodian.com/page/helper" target="_blank" class="platform-modal-item">快手直播</a>
+            <a href="https://s.kwaixiaodian.com/zone/goods/manage/comment/list" target="_blank" class="platform-modal-item">评价</a>
+            <a href="https://www.kuaishou.com/" target="_blank" class="platform-modal-item">快手首页</a>
+        </div>
+    </div>
+    
+    <!-- 搜索ID功能 -->
+    <div class="search-container" style="position: relative; display: flex; align-items: center; gap: 8px; background-color: white; border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); padding: 8px;">
+        <!-- 左侧图标区域，垂直排列 -->
+        <div class="left-icons" style="display: flex; flex-direction: column; gap: 3px; width: 32px; align-items: center; position: relative;">
+            <!-- 阿里巴巴图标 -->
+            <div class="platform-button" data-platform="alibaba">
+                <a id="link-alibaba" href="https://www.1688.com/?at_iframe=1&at_iframe=1" target="_blank" style="display: block; text-decoration: none; color: inherit; width: 32px; height: 22px; display: flex; align-items: center; justify-content: center; padding: 2px;" title="阿里巴巴首页 (快捷键L)">
+                    <img src="icons/1688.png" alt="阿里巴巴" style="width: 24px; height: 24px; vertical-align: middle;">
+                </a>
+            </div>
+            <!-- 淘宝图标 -->
+            <div class="platform-button" data-platform="taobao-icon">
+                <a id="link-taobao" href="https://www.taobao.com/" target="_blank" style="display: block; text-decoration: none; color: inherit; width: 32px; height: 22px; display: flex; align-items: center; justify-content: center; padding: 2px;" title="淘宝首页 (快捷键B)">
+                    <img src="icons/taobao.png" alt="淘宝" style="width: 24px; height: 24px; vertical-align: middle;">
+                </a>
+            </div>
+            
+            <!-- 阿里巴巴首页模态框 -->
+            <div id="modal-alibaba" class="platform-modal" style="width: 150px;">
+                <a href="https://www.1688.com/?at_iframe=1&at_iframe=1" target="_blank" style="display: block; text-decoration: none; cursor: pointer;">
+            <div class="item_header" style="background: linear-gradient(rgba(255, 235, 228, 0.2) 0%, rgb(255, 255, 255) 100%); position: relative; height: 42px;">
+                <div class="item_title" style="padding: 8px 0 0 16px; position: relative; z-index: 10;">
+                    <div style="font-size: 20px; color: rgb(252, 115, 59); font-weight: 700;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">1688</font></font></div>
+                </div>
+                <img src="https://zzbtool.com/img/home_page/1688.png" alt="" style="width: 94px; height: 80px; position: absolute; right: 0; top: 0;" data-eye-added="true">
+                <div style="width: 130px; height: 0px; opacity: 0.1; border: 1px solid rgb(252, 115, 59); position: absolute; bottom: 0; left: 10px;"></div>
+            </div>
+                </a>
+                <div class="platform-modal-content single-column" style="position: relative; z-index: 2; display: block;">
+                    <a href="https://air.1688.com/app/ctf-page/trade-order-list/buyer-order-list.html?page=1&pageSize=10" target="_blank" class="platform-modal-item">全部订单</a>
+                    <a href="https://air.1688.com/app/ctf-page/trade-order-list/buyer-order-list.html?tradeStatus=waitbuyerpay&page=1&pageSize=10" target="_blank" class="platform-modal-item">待付款</a>
+                    <a href="https://air.1688.com/app/ctf-page/trade-order-list/buyer-order-list.html?tradeStatus=waitsellersend&page=1&pageSize=10" target="_blank" class="platform-modal-item">待发货</a>
+                    <a href="https://air.1688.com/app/ctf-page/trade-order-list/buyer-order-list.html?tradeStatus=waitbuyerreceive&page=1&pageSize=10" target="_blank" class="platform-modal-item">待收货</a>
+                    <a href="https://air.1688.com/app/ctf-page/trade-order-list/buyer-order-list.html?tradeStatus=dispute&page=1&pageSize=10" target="_blank" class="platform-modal-item">退款/售后</a>
+                </div>
+            </div>
+            
+            <!-- 淘宝首页模态框 -->
+            <div id="modal-taobao-icon" class="platform-modal" style="width: 150px;">
+                <a href="https://www.taobao.com/" target="_blank" style="display: block; text-decoration: none; cursor: pointer;">
+            <div class="item_header" style="background: linear-gradient(rgba(255, 239, 232, 0.2) 0%, rgb(255, 255, 255) 100%); position: relative; height: 42px;">
+                <div class="item_title" style="padding: 8px 0 0 16px; position: relative; z-index: 10;">
+                    <div style="font-size: 20px; color: rgb(255, 80, 0); font-weight: 700;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">淘宝</font></font></div>
+                </div>
+                <img src="https://zzbtool.com/img/home_page/淘宝.png" alt="" style="width: 94px; height: 80px; position: absolute; right: 0; top: 0;" data-eye-added="true">
+                <div style="width: 130px; height: 0px; opacity: 0.1; border: 1px solid rgb(255, 80, 0); position: absolute; bottom: 0; left: 10px;"></div>
+            </div>
+                </a>
+                <div class="platform-modal-content single-column" style="position: relative; z-index: 2; display: block;">
+                    <a href="https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm?" target="_blank" class="platform-modal-item">全部订单</a>
+                    <a href="https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm?action=itemlist%2FBoughtQueryAction&event_submit_do_query=1&tabCode=waitPay" target="_blank" class="platform-modal-item">待付款</a>
+                    <a href="https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm?action=itemlist%2FBoughtQueryAction&event_submit_do_query=1&tabCode=waitSend" target="_blank" class="platform-modal-item">待发货</a>
+                    <a href="https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm?action=itemlist%2FBoughtQueryAction&event_submit_do_query=1&tabCode=waitConfirm" target="_blank" class="platform-modal-item">待收货</a>
+                    <a href="https://refund2.taobao.com/dispute/buyerDisputeList.htm?spm=tbpc.boughtlist.leftnav.12.27062e8dRTor1G" target="_blank" class="platform-modal-item">退款/售后</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 中间搜索输入框 -->
+        <input type="text" id="unified-search" placeholder="请输入平台关键词或ID/订单号" 
+               style="flex: 1.1;height: 47px;padding: 0 12px;font-size: 16px;border: 1px solid #e0e7ff;border-radius: 8px;outline: none;min-width: 0;box-sizing: border-box;background-color: white;transition: all 0.3s ease;" title="🔍 OCR图片识别 | 右键快速粘贴 | 支持多平台订单号查询">
+        
+        <!-- 右侧搜索按钮，垂直排列 -->
+        <div id="search-buttons-container" style="display: flex; flex-direction: column; gap: 3px; width: 70px;">
+            <!-- 淘宝搜索按钮 -->
+            <button id="taobao-search-btn" class="unified-search-btn" title="在淘宝/千牛搜索">
+                <svg id="taobao-search-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: all 0.3s ease; flex-shrink: 0;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span id="taobao-btn-text">淘宝</span>
+            </button>
+            <!-- 阿里巴巴搜索按钮 -->
+            <button id="alibaba-search-btn" class="unified-search-btn" title="在阿里巴巴搜索">
+                <svg id="alibaba-search-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: all 0.3s ease; flex-shrink: 0;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span id="alibaba-btn-text">阿里</span>
+            </button>
+            <!-- 平台识别跳转按钮（默认隐藏） -->
+            <button id="platform-jump-btn" class="unified-search-btn" style="display: none; height: 51px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 0px;" title="识别并跳转">
+                <span id="platform-jump-text" style="text-align: center; font-size: 14px; width: 100%;">跳转</span>
+                <div id="platform-jump-icons" style="display: flex; align-items: center; justify-content: center; width: 100%; gap: 12px;">
+                    <span id="platform-jump-icon" style="display: none; flex-shrink: 0;"></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; opacity: 0.8;">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                </div>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 功能卡片网格 -->
+    <div class="features-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 15px;">
+        <!-- 主要功能卡片 -->
+        <div class="feature-card" style="background-color: white; border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); padding: 12px;">
+            <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #409eff; font-weight: bold; display: flex; align-items: center; gap: 6px;">
+                <span class="feature-icon">⚙️</span>
+                主要功能
+            </h3>
+            <div class="feature-card-item">
+                <label for="profit-calculator" title="快速计算代发商品利润">
+                    <span class="feature-icon">💰</span>
+                    代发利润计算器
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="profit-calculator">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item">
+                <label for="data-downloader" title="一键下载商品完整数据">
+                    <span class="feature-icon">📥</span>
+                    商品数据下载
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="data-downloader">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item">
+                <label for="one-click-copy" title="快速复制商品信息">
+                    <span class="feature-icon">📋</span>
+                    一键复制功能
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="one-click-copy">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item">
+                <label for="link-cleaner" title="精简商品链接，去除冗余参数">
+                    <span class="feature-icon">🔗</span>
+                    链接精简功能
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="link-cleaner">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item">
+                <label for="merchant-code-jumper" title="支持千牛、抖音、小红书、快手SKU编码跳转；快手小店SKU自动搜索；左键跳平台商品页，右键跳1688">
+                    <span class="feature-icon">🔀</span>
+                    SKU编码跳转
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="merchant-code-jumper">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item has-settings">
+                <label for="auto-paste-clipboard" title="打开插件时自动识别剪切板内容并粘贴（图片自动OCR）">
+                    <span class="feature-icon">📋</span>
+                    自动识别剪切板
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="auto-paste-clipboard">
+                    <span class="slider"></span>
+                </label>
+                <!-- 悬停设置面板 -->
+                <div id="auto-paste-settings" class="settings-hover-panel" style="width: 180px; right: auto; left: 100%; margin-left: 9px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #666;">每次显示提示:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="always-show-clipboard-hint">
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                    <div style="font-size: 10px; color: #999; line-height: 1.3;">关闭则只显示前3次，之后不再提示</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 平台管理卡片 -->
+        <div class="feature-card" style="background-color: white; border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); padding: 12px;">
+            <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #409eff; font-weight: bold; display: flex; align-items: center; gap: 6px;">
+                <span class="feature-icon">🌐</span>
+                平台管理
+            </h3>
+            <div class="feature-card-item">
+                <label for="platform-jumper" title="快速跳转到其他平台">
+                    <span class="feature-icon">🔄</span>
+                    商品跳转面板
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="platform-jumper">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item">
+                <label for="listed-products" title="管理已上架商品">
+                    <span class="feature-icon">📦</span>
+                    已上架商品记录
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="listed-products">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="feature-card-item has-settings">
+                <label for="auto-copy-on-jump" title="输入框支持解析的平台：&#10;• 淘宝：商品链接、短链(e.tb.cn)&#10;• 1688：商品链接、短链、店铺、10-13位ID&#10;• 小红书：短链、商品ID、P开头订单&#10;• 抖音：短链(v.douyin.com)&#10;• 千牛：19位订单号&#10;• 京东：商品链接&#10;• 拼多多：短链&#10;• B站：视频链接">
+                    <span class="feature-icon">📋</span>
+                    解析跳转并复制
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="auto-copy-on-jump" checked>
+                    <span class="slider"></span>
+                </label>
+                <!-- 悬停设置面板 -->
+                <div id="auto-copy-settings" class="settings-hover-panel" style="width: 180px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #666;">订单号跳转提示:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="show-order-jump-toast">
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #666;">商品跳转提示:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="show-product-jump-toast">
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feature-card-item has-settings">
+                <label for="smart-jump-enabled" title="开启后，在网页中划选文字将显示快捷操作气泡，并在右键菜单中显示工具选项">
+                    <span class="feature-icon">✨</span>
+                    右键/划词气泡
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="smart-jump-enabled" checked>
+                    <span class="slider"></span>
+                </label>
+                <!-- 悬停设置面板 -->
+                <div id="smart-jump-settings" class="settings-hover-panel" style="width: 180px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #666;">仅显示匹配项:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="smart-jump-match-only">
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #666;">鼠标悬停模式:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="smart-jump-hover-enabled">
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #666;">识别姓名订单查询:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="smart-jump-name-search-enabled">
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                    <div style="font-size: 10px; color: #999; line-height: 1.3;">只在符合解析条件时显示气泡，不符合则不显示</div>
+                </div>
+            </div>
+            
+            <div class="feature-card-item has-settings">
+                <label for="auto-fetch-ecommerce-data" title="自动后台获取销售金额，需保持各平台登录状态">
+                    <span class="feature-icon">📊</span>
+                    自获取销售数据
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="auto-fetch-ecommerce-data">
+                    <span class="slider"></span>
+                </label>
+                <!-- 悬停设置面板 -->
+                <div id="auto-fetch-settings" class="settings-hover-panel" style="width: 170px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f0f0f0;">
+                        <span style="font-size: 11px; color: #666;">显示销售金额查询:</span>
+                        <label class="switch" style="width: 32px; height: 18px; margin: 0;">
+                            <input type="checkbox" id="show-sales-records" checked>
+                            <span class="slider" style="height: 18px; border-radius: 18px;"></span>
+                        </label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span style="font-size: 11px; color: #666;">更新间隔:</span>
+                        <input type="number" id="fetch-interval-input" value="60" min="5" max="1440" style="width: 50px; padding: 2px 4px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px; text-align: center;">
+                        <span style="font-size: 11px; color: #666;">分钟</span>
+                    </div>
+                    <div style="font-size: 10px; color: #999; display: flex; justify-content: space-between;">
+                        <span>最后更新: <span id="last-fetch-time">--</span></span>
+                        <span>自动更新: <span id="auto-fetch-count">0</span>次</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="feature-card-item has-settings">
+                <label for="umiocr-enabled" title="使用 Umi-OCR 进行图片识别，需要本地运行 Umi-OCR 软件">
+                    <span class="feature-icon">🔍</span>
+                    Umi-OCR 识别
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="umiocr-enabled">
+                    <span class="slider"></span>
+                </label>
+                <!-- 悬停设置面板 -->
+                <div id="umiocr-settings" class="settings-hover-panel" style="width: 175px;">
+                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span style="font-size: 11px; color: #666;">主机地址:</span>
+                        <input type="text" id="umiocr-host-input" value="127.0.0.1" style="flex: 1; padding: 2px 4px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span style="font-size: 11px; color: #666;">端口:</span>
+                        <input type="number" id="umiocr-port-input" value="1224" min="1" max="65535" style="width: 60px; padding: 2px 4px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px; text-align: center;">
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span style="font-size: 11px; color: #666;">倒计时(秒):</span>
+                        <input type="number" id="ocr-countdown-input" value="3" min="1" max="60" style="width: 60px; padding: 2px 4px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px; text-align: center;">
+                    </div>
+                    <div style="font-size: 11px; color: #999; margin-bottom: 6px;">状态: <span id="umiocr-status">未检测</span></div>
+                    <div style="font-size: 12px; color: #999; margin-top: 6px; padding-top: 6px; border-top: 1px solid #f0f0f0; text-align: right;">
+                        需要本地运行 <a href="https://github.com/laofan95/Umi-OCR" target="_blank" style="color: #409eff; text-decoration: none; cursor: pointer;">Umi-OCR</a>
+                    </div>
+                    <button id="test-umiocr-btn" style="margin-top: 4px; width: 100%; padding: 3px 8px; font-size: 11px; background: #409eff; color: white; border: none; border-radius: 3px; cursor: pointer;">测试连接</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 一键复制子功能卡片 -->
+        <div class="feature-card" style="grid-column: span 2; background-color: white; border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); padding: 12px;">
+            <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #409eff; font-weight: bold; display: flex; align-items: center; gap: 6px;">
+                <span class="feature-icon">📝</span>
+                淘宝/阿里 一键复制子功能
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div>
+                    <div class="feature-card-item">
+                        <label for="copy-title" title="复制商品标题">
+                            <span class="feature-icon">📄</span>
+                            标题复制
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="copy-title">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="feature-card-item">
+                        <label for="copy-attributes" title="复制商品属性信息">
+                            <span class="feature-icon">📋</span>
+                            属性复制
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="copy-attributes">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="feature-card-item">
+                        <label for="copy-colors" title="复制商品颜色选项">
+                            <span class="feature-icon">🎨</span>
+                            颜色复制
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="copy-colors">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <div class="feature-card-item">
+                        <label for="copy-sizes" title="复制商品尺码信息">
+                            <span class="feature-icon">📏</span>
+                            尺码复制
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="copy-sizes">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="feature-card-item">
+                        <label for="batch-copy" title="批量复制商品信息">
+                            <span class="feature-icon">📦</span>
+                            批量复制功能
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="batch-copy">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 页脚信息 -->
+    <div class="footer">
+        <div class="info" id="version-info" title="点击查看更新说明">
+            v5.0 | 老范脚本自用制作
+        </div>
+        <div class="shortcut-container">
+            <div class="shortcut-info">
+                快捷键: <span id="current-shortcut">Windows: Alt+Shift+A | Mac: Ctrl+Shift+A</span>
+            </div>
+            <button id="shortcut-setting-btn" class="shortcut-button">设置快捷键</button>
+        </div>
+        
+        <!-- 打赏入口 -->
+        <div class="donation-container">
+            <span class="donation-button" id="donation-text">为爱发电</span>
+            <div class="qrcode-popup" id="qrcode-popup">
+                <div class="qrcode-content">
+                    <a href="https://afdian.com/a/laofan" target="_blank" class="appreciation-code-link">
+                        <img src="icons/赞赏码.jpg" alt="赞赏码" class="appreciation-code">
+                    </a>
+                    <button class="close-btn" id="close-qrcode">×</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 背景遮罩层 -->
+    <div id="modal-overlay" style="position: absolute; top: 85px; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgb(0 0 0 / 12%) 20%, rgb(0 0 0 / 12%) 100%); z-index: 999; display: none;"></div>
+    
+    <!-- 复制成功提示 -->
+    <div id="copy-toast" class="copy-toast">
+        <div class="copy-toast-title">已复制并跳转</div>
+        <div class="copy-toast-content" id="copy-toast-content"></div>
+    </div>
+    
+    <!-- 销售日历弹窗 -->
+    <div id="sales-calendar-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+        <div style="background: white; border-radius: 12px; width: 340px; max-height: 93vh; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+            <!-- 日历头部 -->
+            <div style="background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%); color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                <button id="calendar-prev-month" style="background: none; border: none; color: white; font-size: 18px; cursor: pointer; padding: 4px 8px;">‹</button>
+                <span id="calendar-month-title" style="font-size: 16px; font-weight: 600;">2025年12月</span>
+                <button id="calendar-next-month" style="background: none; border: none; color: white; font-size: 18px; cursor: pointer; padding: 4px 8px;">›</button>
+                <button id="calendar-close-btn" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 4px 8px; margin-left: 10px;">×</button>
+            </div>
+            <div style="padding: 8px 16px; background: #f5f7fa; border-bottom: 1px solid #eee; font-size: 11px; color: #666;">
+                提示：单击日期查看数据，Ctrl+点击可多选，Shift+多选查看
+            </div>
+            
+            <!-- 星期标题 -->
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); background: #f5f7fa; padding: 8px 0;">
+                <span style="text-align: center; font-size: 12px; color: #909399;">日</span>
+                <span style="text-align: center; font-size: 12px; color: #909399;">一</span>
+                <span style="text-align: center; font-size: 12px; color: #909399;">二</span>
+                <span style="text-align: center; font-size: 12px; color: #909399;">三</span>
+                <span style="text-align: center; font-size: 12px; color: #909399;">四</span>
+                <span style="text-align: center; font-size: 12px; color: #909399;">五</span>
+                <span style="text-align: center; font-size: 12px; color: #909399;">六</span>
+            </div>
+            
+            <!-- 日历网格 -->
+            <div id="calendar-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px; min-height: 200px;">
+                <!-- 动态生成日期 -->
+            </div>
+            
+            <!-- 当日汇总 -->
+            <div style="border-top: 1px solid #eee; padding: 12px 16px; background: #fafafa; border-bottom: 1px solid #eee;">
+                <div id="calendar-daily-summary-title" style="font-size: 12px; color: #666; margin-bottom: 8px; font-weight: 500;">当日汇总</div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px;">
+                    <div style="text-align: center; padding: 6px; background: #fff5e6; border-radius: 6px;">
+                        <div style="font-size: 12px; color: #e6a23c; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <img src="https://img.alicdn.com/imgextra/i4/O1CN01UeeTW21MbWUkoQ1Fp_!!6000000001453-2-tps-160-160.png" alt="淘宝" style="width: 14px; height: 14px; vertical-align: middle;">
+                            <span>淘宝</span>
+                        </div>
+                        <div id="calendar-daily-taobao" style="font-size: 13px; color: #ff5000; font-weight: 600;">¥0.00</div>
+                    </div>
+                    <div style="text-align: center; padding: 6px; background: #ffebeb; border-radius: 6px;">
+                        <div style="font-size: 12px; color: #ff2442; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <img src="https://img.alicdn.com/imgextra/i2/O1CN01ceTMBa1dlux6Ulpa9_!!6000000003777-2-tps-160-160.png" alt="小红书" style="width: 14px; height: 14px; vertical-align: middle;">
+                            <span>小红书</span>
+                        </div>
+                        <div id="calendar-daily-xiaohongshu" style="font-size: 13px; color: #ff2442; font-weight: 600;">¥0.00</div>
+                    </div>
+                    <div style="text-align: center; padding: 6px; background: #e8f4ff; border-radius: 6px;">
+                        <div style="font-size: 12px; color: #409eff; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <img src="https://img.alicdn.com/imgextra/i3/O1CN01Ngz4gU1vHNczFKwnY_!!6000000006147-2-tps-160-160.png" alt="抖音" style="width: 14px; height: 14px; vertical-align: middle;">
+                            <span>抖音</span>
+                        </div>
+                        <div id="calendar-daily-douyin" style="font-size: 13px; color: #000; font-weight: 600;">¥0.00</div>
+                    </div>
+                    <div style="text-align: center; padding: 6px; background: #fff0e6; border-radius: 6px;">
+                        <div style="font-size: 12px; color: #ff6a00; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <img src="https://img.alicdn.com/imgextra/i1/O1CN010bfczI23mXV0qRdme_!!6000000007298-2-tps-160-160.png" alt="快手" style="width: 14px; height: 14px; vertical-align: middle;">
+                            <span>快手</span>
+                        </div>
+                        <div id="calendar-daily-kuaishou" style="font-size: 13px; color: #ff6a00; font-weight: 600;">¥0.00</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                    <div style="text-align: center; padding: 6px; background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%); border-radius: 6px;">
+                        <div style="font-size: 10px; color: rgba(255,255,255,0.8);">当日总计</div>
+                        <div id="calendar-daily-total" style="font-size: 16px; color: white; font-weight: 600;">¥0.00</div>
+                    </div>
+                    <div style="text-align: center; padding: 6px; background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%); border-radius: 6px;">
+                        <div style="font-size: 10px; color: rgba(255,255,255,0.8);">当月总计</div>
+                        <div id="calendar-month-summary-total" style="font-size: 16px; color: white; font-weight: 600;">¥0.00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 月度统计 -->
+            <div style="padding: 12px 16px; background: #fafafa;">
+                <div style="font-size: 12px; color: #666; margin-bottom: 8px; font-weight: 500;">本月汇总</div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px;">
+                    <div style="text-align: center; padding: 8px; background: #fff5e6; border-radius: 6px;">
+                        <div style="font-size: 10px; color: #e6a23c;">淘宝</div>
+                        <div id="calendar-taobao-total" style="font-size: 14px; color: #ff5000; font-weight: 600;">¥0</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #ffebeb; border-radius: 6px;">
+                        <div style="font-size: 10px; color: #ff2442;">小红书</div>
+                        <div id="calendar-xiaohongshu-total" style="font-size: 14px; color: #ff2442; font-weight: 600;">¥0</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #e8f4ff; border-radius: 6px;">
+                        <div style="font-size: 10px; color: #409eff;">抖音</div>
+                        <div id="calendar-douyin-total" style="font-size: 14px; color: #000; font-weight: 600;">¥0</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #fff0e6; border-radius: 6px;">
+                        <div style="font-size: 10px; color: #ff6a00;">快手</div>
+                        <div id="calendar-kuaishou-total" style="font-size: 14px; color: #ff6a00; font-weight: 600;">¥0</div>
+                    </div>
+                </div>
+                <div style="text-align: center; padding: 8px; background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%); border-radius: 6px;">
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.8);">本月总计</div>
+                    <div id="calendar-month-total" style="font-size: 18px; color: white; font-weight: 600;">¥0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tesseract.js OCR 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js" 
+            onerror="console.error('Tesseract.js 加载失败，请检查网络连接');"
+            crossorigin="anonymous"></script>
+    <script src="performance-monitor.js"></script>
+    <script src="parsing-rules.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新说明 - 老范工具整合电商插件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .version-item {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #409eff;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .version-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .version-item:first-child {
+            background: linear-gradient(135deg, #fff5e6 0%, #fff 100%);
+            border-left-color: #ff9800;
+        }
+        
+        .version-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .version-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .version-date {
+            font-size: 14px;
+            color: #999;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .version-item:first-child .version-title {
+            color: #ff9800;
+            font-size: 26px;
+        }
+        
+        .version-item:first-child .version-date {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .version-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .badge-new {
+            background: #52c41a;
+            color: white;
+        }
+        
+        .badge-update {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .badge-fix {
+            background: #faad14;
+            color: white;
+        }
+        
+        .version-content {
+            color: #555;
+        }
+        
+        .version-content h3 {
+            font-size: 16px;
+            color: #333;
+            margin: 15px 0 10px 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .version-content h3:first-child {
+            margin-top: 0;
+        }
+        
+        .version-content ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .version-content li {
+            margin: 8px 0;
+            line-height: 1.8;
+        }
+        
+        .version-content li::marker {
+            color: #409eff;
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .feature-list li {
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .feature-list li::before {
+            content: '✨';
+            position: absolute;
+            left: 0;
+        }
+        
+        .improve-list {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .improve-list li {
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .improve-list li::before {
+            content: '⚡';
+            position: absolute;
+            left: 0;
+        }
+        
+        .fix-list {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .fix-list li {
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .fix-list li::before {
+            content: '🔧';
+            position: absolute;
+            left: 0;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: #409eff;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .version-item {
+                padding: 20px;
+            }
+            
+            .version-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 更新说明</h1>
+            <p>阿里巴巴工具整合插件 - 版本更新记录</p>
+        </div>
+        
+        <div class="content">
+            <!-- 版本 5.0 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 5.0</span>
+                        <span class="version-badge badge-new">里程碑更新</span>
+                    </div>
+                    <span class="version-date">2026年1月27日</span>
+                </div>
+                <div class="version-content">
+                    <h3>🚀 重大升级</h3>
+                    <ul class="feature-list">
+                        <li><strong>全面架构升级</strong>：重构核心代码，插件运行更稳定，响应速度提升50%。</li>
+                        <li><strong>多平台深度整合</strong>：完美支持淘宝、1688、拼多多、抖音、快手、小红书全平台功能互通。</li>
+                        <li><strong>智能SKU跳转系统</strong>：全平台支持SKU编码/商家编码自动识别，一键跳转搜索货源，选品效率翻倍。</li>
+                        <li><strong>全能订单搜索</strong>：支持所有主流平台订单号自动识别与跨平台搜索，找单不再繁琐。</li>
+                    </ul>
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>新增 <strong>OCR智能文字识别</strong>：截图识别图片文字，自动提取订单号、手机号、地址等关键信息。</li>
+                        <li>新增 <strong>电商数据看板</strong>：实时监控生意参谋、抖音罗盘、快手生意通数据，经营状况一目了然。</li>
+                        <li>新增 <strong>右键超级菜单</strong>：集成一键搜同款、一键复制链接、以图搜图等实用功能。</li>
+                        <li>新增 <strong>智能纠错机制</strong>：自动修正输入的错误订单号或链接格式。</li>
+                    </ul>
+                    <h3>⚡ 体验优化</h3>
+                    <ul class="improve-list">
+                        <li>全新UI界面设计，操作更加直观流畅。</li>
+                        <li>优化了弹窗响应速度，减少内存占用。</li>
+                        <li>修复了部分平台页面结构调整导致的功能失效问题。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 版本 3.2 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 3.2</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">2025年12月28日</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>新增SKU编码跳转功能</li>
+                        <li>支持淘宝、小红书、快手、抖音订单页面高亮SKU编码</li>
+                        <li>直接点击SKU编码即可跳转搜索商品页面</li>
+                        <li>支持千牛、抖音、小红书、快手SKU编码跳转</li>
+                        <li>快手小店SKU自动搜索功能</li>
+                        <li>左键点击跳转平台商品页，右键点击跳转1688</li>
+                        <li>免去了复制粘贴查询的重复操作，大幅提升工作效率</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 3.1 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 3.1</span>
+                        <span class="version-badge badge-update">优化</span>
+                    </div>
+                    <span class="version-date">2025年12月28日</span>
+                </div>
+                <div class="version-content">
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>优化OCR识别交互效果，显示传入图片</li>
+                        <li>支持滑动复制识别的文字</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 3.0 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 3.0</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">2025年12月27日</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>新增OCR图片解析功能</li>
+                        <li>支持拖拽整个插件窗口识别文字到自动输入框</li>
+                        <li>优化右键粘贴功能，支持整个窗口右键粘贴</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.9 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.9</span>
+                        <span class="version-badge badge-update">优化</span>
+                    </div>
+                    <span class="version-date">2025年12月27日</span>
+                </div>
+                <div class="version-content">
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>优化获取销售数据逻辑</li>
+                        <li>全部脚本新增性能监控</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.8 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.8</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">2025年12月26日</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>新增快手、抖音的解析跳转功能</li>
+                        <li>电商数据查看新增开启和关闭功能</li>
+                        <li>开启后支持显示多平台的电商数据</li>
+                        <li>关闭后则不显示并且关闭检测数据的功能</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.7 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.7</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">2025年12月26日</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>新增快手订单号解析跳转</li>
+                        <li>新增抖音订单号解析跳转</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.6 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.6</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">2025年12月25日</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>新增抖音订单号识别规则（格式：抖音+订单号）</li>
+                        <li>支持快速跳转到抖音订单页面</li>
+                        <li>优化订单号识别逻辑，避免与其他平台订单号冲突</li>
+                    </ul>
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>优化订单搜索功能的稳定性</li>
+                        <li>改进订单号识别准确性</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.5 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.5</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">待补充</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>多平台链接/ID智能解析跳转功能</li>
+                        <li>支持淘宝、1688、小红书、抖音、京东、拼多多、B站等多平台</li>
+                        <li>自动识别剪贴板内容中的商品链接、短链、订单号等</li>
+                        <li>识别到平台后按钮自动切换为对应平台名称并一键跳转</li>
+                        <li>搜索框智能交互优化</li>
+                        <li>输入纯数字时按钮显示"淘宝ID / 阿里ID"</li>
+                        <li>输入关键词时按钮显示"淘宝搜索 / 阿里搜索"</li>
+                        <li>输入平台链接时自动识别并显示单个跳转按钮</li>
+                        <li>按钮切换带平滑过渡动画</li>
+                    </ul>
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>更新阿里巴巴订单页面链接</li>
+                        <li>新增待付款订单快捷入口</li>
+                        <li>优化界面交互细节</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.4 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.4</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">待补充</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>订单自动搜索功能</li>
+                        <li>支持千牛订单自动搜索（19位订单号）</li>
+                        <li>支持小红书订单自动搜索（P开头订单号）</li>
+                        <li>支持快手订单自动搜索（16位订单号）</li>
+                        <li>自动填充订单号并触发搜索</li>
+                    </ul>
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>优化订单搜索的兼容性和稳定性</li>
+                        <li>改进React组件值设置的兼容性</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.3 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.3</span>
+                        <span class="version-badge badge-new">新功能</span>
+                    </div>
+                    <span class="version-date">待补充</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>电商数据自动获取功能</li>
+                        <li>支持淘宝生意参谋数据自动获取</li>
+                        <li>支持小红书经营数据自动获取</li>
+                        <li>支持抖音电商罗盘数据自动获取</li>
+                        <li>支持快手生意通数据自动获取</li>
+                        <li>支持定时自动更新（可设置更新间隔）</li>
+                        <li>数据历史记录和汇总统计</li>
+                        <li>在平台快捷入口显示今日支付金额</li>
+                    </ul>
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>优化数据获取的稳定性和准确性</li>
+                        <li>改进数据展示界面</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 2.0 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 2.0</span>
+                        <span class="version-badge badge-new">重大更新</span>
+                    </div>
+                    <span class="version-date">待补充</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 新增功能</h3>
+                    <ul class="feature-list">
+                        <li>电商平台快捷入口</li>
+                        <li>整合了淘宝、小红书、抖音、快手四大电商平台后台快捷入口</li>
+                        <li>鼠标悬停显示各平台后台功能菜单</li>
+                        <li>支持快速跳转到商品、订单、售后、评价、数据等页面</li>
+                        <li>搜索框智能识别功能</li>
+                        <li>智能识别平台ID和关键词</li>
+                        <li>支持淘宝、阿里巴巴双平台搜索</li>
+                        <li>链接精简功能</li>
+                        <li>一键精简商品链接</li>
+                        <li>支持阿里巴巴、淘宝、天猫平台</li>
+                    </ul>
+                    <h3>⚡ 优化改进</h3>
+                    <ul class="improve-list">
+                        <li>优化了一键复制功能</li>
+                        <li>支持新版本阿里巴巴利润计算器</li>
+                        <li>优化了插件界面交互体验</li>
+                        <li>添加了快捷键支持（Alt+Shift+A）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 版本 1.0 -->
+            <div class="version-item">
+                <div class="version-header">
+                    <div>
+                        <span class="version-title">版本 1.0</span>
+                        <span class="version-badge badge-new">首次发布</span>
+                    </div>
+                    <span class="version-date">待补充</span>
+                </div>
+                <div class="version-content">
+                    <h3>✨ 首次发布功能</h3>
+                    <ul class="feature-list">
+                        <li>预估利润助手</li>
+                        <li>自动计算商品的预估利润和建议售价</li>
+                        <li>可自定义利润率（默认为250%）</li>
+                        <li>支持同步运费到所有SKU</li>
+                        <li>商品数据下载器</li>
+                        <li>一键下载商品的详细信息</li>
+                        <li>支持自动跳转到一件代发页面</li>
+                        <li>导出数据为TXT格式</li>
+                        <li>一键复制功能</li>
+                        <li>标题、属性、颜色、尺码等元素的一键复制</li>
+                        <li>批量复制功能</li>
+                        <li>支持阿里巴巴、淘宝、天猫三平台</li>
+                    </ul>
+                    <h3>🔧 基础功能</h3>
+                    <ul class="fix-list">
+                        <li>支持功能独立开关</li>
+                        <li>设置同步到云端</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>阿里巴巴工具整合插件 | 老范脚本自用制作</p>
+            <p style="margin-top: 10px;">
+                <a href="javascript:window.close();">关闭窗口</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

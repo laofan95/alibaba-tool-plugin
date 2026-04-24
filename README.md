@@ -2,6 +2,12 @@
 
 这是一个整合了多个实用功能的电商工具浏览器插件，可以帮助电商卖家更高效地工作。
 
+
+### 插件截图
+
+<img width="744" height="1050" alt="image" src="https://github.com/user-attachments/assets/d4900fc2-3584-4a6c-8acd-9d58aaa68617" />
+
+
 **当前版本：5.0**
 
 ---

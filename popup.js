@@ -2202,6 +2202,45 @@ function setupDonationInteraction() {
     // 只有点击关闭按钮才会隐藏
 }
 
+// 设置标题赞赏码交互功能
+function setupTitleDonationInteraction() {
+    const titleElement = document.getElementById('title-with-donation');
+    const titleQrcodePopup = document.getElementById('title-qrcode-popup');
+    const closeTitleBtn = document.getElementById('close-title-qrcode');
+    
+    if (!titleElement || !titleQrcodePopup || !closeTitleBtn) return;
+    
+    // 鼠标悬停在标题上时显示二维码
+    titleElement.addEventListener('mouseenter', function() {
+        titleQrcodePopup.classList.add('show');
+    });
+    
+    // 鼠标离开标题时隐藏二维码
+    titleElement.addEventListener('mouseleave', function() {
+        titleQrcodePopup.classList.remove('show');
+    });
+    
+    // 鼠标悬停在二维码上时保持显示
+    titleQrcodePopup.addEventListener('mouseenter', function() {
+        titleQrcodePopup.classList.add('show');
+    });
+    
+    // 鼠标离开二维码时隐藏
+    titleQrcodePopup.addEventListener('mouseleave', function() {
+        titleQrcodePopup.classList.remove('show');
+    });
+    
+    // 点击关闭按钮隐藏二维码
+    closeTitleBtn.addEventListener('click', function() {
+        titleQrcodePopup.classList.remove('show');
+    });
+    
+    // 阻止冒泡
+    closeTitleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+}
+
 // 平台快捷键映射
 const platformShortcuts = {
     '1': 'platform-qianniu',
@@ -3536,6 +3575,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // 辅助功能
             setupShortcutFunction();
             setupDonationInteraction();
+            setupTitleDonationInteraction();
             setupSalesRecordsVisibility();
             updateSmartJumpTooltip();
             

@@ -403,14 +403,15 @@
             text-align: center;
         }
         .info {
-            font-size: 11px;
+            font-size: 14px;
             color: #999;
             margin-bottom: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
-            padding: 4px 8px;
+            padding: 6px 10px;
             border-radius: 4px;
             display: inline-block;
+            font-weight: 500;
         }
         .info:hover {
             color: #409eff;
@@ -716,8 +717,16 @@
 <body>
     <!-- 顶部标题栏 -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 12px 10px; background: linear-gradient(135deg, #ffffff 0%, #f8fcff 100%); border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);">
-        <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
-            <h1 style="margin: 0; font-size: 18px; color: #409eff; font-weight: 600;">老范工具整合插件</h1>
+        <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; position: relative;">
+            <h1 id="title-with-donation" style="margin: 0; font-size: 18px; color: #409eff; font-weight: 600; cursor: pointer; position: relative;">老范工具整合插件</h1>
+            <div class="qrcode-popup" id="title-qrcode-popup" style="top: 100%; right: 0; bottom: auto;">
+                <div class="qrcode-content">
+                    <a href="https://afdian.com/a/laofan" target="_blank" class="appreciation-code-link">
+                        <img src="icons/赞赏码.jpg" alt="赞赏码" class="appreciation-code">
+                    </a>
+                    <button class="close-btn" id="close-title-qrcode">×</button>
+                </div>
+            </div>
             <div class="sales-records-controls" style="display: flex; align-items: center; gap: 6px;">
                 <button id="sales-calendar-btn" style="background: linear-gradient(135deg, #ffd93d 0%, #ffec8b 100%); color: #996600; border: 1px solid #ffe066; padding: 2px 8px; border-radius: 3px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 3px;" title="查看每日销售统计">
                     <span style="font-size: 11px;">📅</span>
@@ -1280,7 +1289,7 @@
     <!-- 页脚信息 -->
     <div class="footer">
         <div class="info" id="version-info" title="点击查看更新说明">
-            v5.0 | 老范脚本自用制作
+            v5.0 | 老范脚本自用制作 技术支持vip892301617
         </div>
         <div class="shortcut-container">
             <div class="shortcut-info">
